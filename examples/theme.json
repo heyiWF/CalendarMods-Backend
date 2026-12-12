@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "id": "remote.calendar.lagoon",
+  "version": 1,
+  "author": "CalendarMods",
+  "title": "青湾 · 插画月历",
+  "renderer": "illustration.v1",
+  "surfaces": {
+    "backdrop": "#FFD3E8E5",
+    "chrome": "#FF194641"
+  },
+  "defaults": {
+    "fill": "fit",
+    "interactive": true,
+    "page_animation": true
+  }
+}

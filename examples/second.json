@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 3,
+  "id": "remote.calendar.cinnabar",
+  "version": 1,
+  "author": "CalendarMods",
+  "title": "丹朱 · 岭南通胜",
+  "renderer": "canton.v1",
+  "surfaces": {
+    "paper": "#FFFFF6EE",
+    "chrome": "#FF923132"
+  },
+  "defaults": {
+    "festive": false,
+    "interactive": true
+  }
+}
