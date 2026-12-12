@@ -42,3 +42,21 @@ ID 必须为小写命名空间，最长 120 字符。title 与 author 最多 80 
 ID 前缀为 remote.calendar.。支持宿主的 11 个渲染器，完整列表见 contract.py。v1 支持 surfaces 和图片，v2 增加字体，v3 在 defaults 中增加 page_animation、interactive，以及仅四种通胜模板支持的 festive。颜色格式为 #AARRGGBB。客户端在推荐或收藏页显示更新入口，用户确认才下载新资源。
 
 使用照片或插画模板时，可设置 imageAsset 为 true，并传入 `--asset image=cover.png`。支持 PNG、JPEG、WebP，最大 8 MiB，Android 解码上限 6400 万像素。字体包需声明如 `"fonts":[{"id":"book","title":"书卷"}]`，再传入 `--asset font.book=book.ttf`，支持 TTF/OTF，每个最多 16 MiB、总计 32 MiB、最多 8 个。发布工具检查文件头和大小，Android 还会执行实际解码和字体解析。
+
+## Docker 部署
+
+同时运营两个应用时，推荐直接使用 [Mods-Theme-Console](https://github.com/heyiWF/Mods-Theme-Console) 的三服务部署。单独运行本仓库时，请安装 Docker Engine 和支持 --wait 的 Compose v2，在仓库根目录执行以下命令。
+
+```sh
+sh deploy.sh up
+docker compose exec -T themes python service.py publish examples/theme.json
+curl -fsS http://127.0.0.1:8766/v1/catalog
+sh deploy.sh status
+sh deploy.sh backup
+```
+
+脚本使用 Waitress、非 root 用户和只读容器文件系统，端口仅发布到本机。数据位于 Compose 命名卷 data 的 /data/themes.sqlite3。Windows 可直接执行 docker compose up -d --build --wait。可将自有主题目录只读挂载到 /input，使用 docker compose run --rm -v "$PWD/input:/input:ro" themes python service.py publish /input/theme.json。CLI 可直接发布，只向受信任运维开放容器权限。
+
+升级前执行 sh deploy.sh backup，保留 backups 下生成的 SQLite 快照和当前 git rev-parse HEAD。然后 git pull --ff-only 并再次执行 sh deploy.sh up。回退程序时切回旧提交并重新构建。sh deploy.sh stop 保留数据库，避免使用 down -v。需要恢复数据库时，停止服务并将快照还原到新卷，验证 PRAGMA integrity_check 及 revision，再切换；已经同步到客户端的版本不可倒退。单个主题回退用更高版本重新发布。
+
+排查可运行 sh deploy.sh logs。外部入口由反向代理终止 TLS，仅转发 /v1/。如果已有单独部署，接入统一面板时需在统一 Compose 中指定原卷名，避免两套服务占用同一端口。
